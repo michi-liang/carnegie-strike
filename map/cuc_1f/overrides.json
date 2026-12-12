@@ -1,0 +1,38 @@
+{
+  "_doc": "Hand-written inputs to tools/cuc_layout/build_layout.py. Polygons are in PDF plan points (y down). Every value not from the PDF/OSM carries a source starting with 'estimated:', 'photo:' or 'measured:'. Space ids are snake_case of the PDF label; unnamed spaces are '<category>_<cx>_<cy>' (rounded centroid in plan points); repeated names get _2, _3 in x-then-y order. See REFERENCE_PHOTOS.md.",
+
+  "corridor_ceiling_h": {"value": 4.0, "source": "photo: Kirr Commons ground-floor doors and transoms, ≈ 2 door heights (REFERENCE_PHOTOS.md)"},
+  "default_ceiling_h": {"value": 3.5, "source": "estimated: typical office/support room ceiling"},
+  "door_width_by_category": {
+    "value": {"meeting": 1.8, "fitness": 1.8, "store": 1.8, "dining": 1.8, "corridor": 1.8, "restroom": 0.9, "office": 0.9, "service": 1.8},
+    "source": "estimated: double doors (1.8 m) for public rooms, single doors (0.9 m) for offices and restrooms"
+  },
+
+  "playable": {
+    "value": ["mcconomy_auditorium", "connan_room", "wiegand_gym", "university_store", "information_desk", "kirr_commons", "lee_lobby"],
+    "reason_locked": "Not part of the map's lanes. Locked to keep the play space tight (approved rule: tighten only by locking).",
+    "source": "design spec 2026-12-12, Layout section"
+  },
+
+  "spaces": {
+    "kirr_commons": {
+      "name": "Kirr Commons", "category": "commons", "enclosed": false,
+      "circle": {"center": [677.7, 166.05], "radius": 32.3, "segments": 32},
+      "ceiling_h": 15.0,
+      "source": "pdf: stair ring center/radius; photo: three-story rotunda with oculus, ≈ 7 door heights (REFERENCE_PHOTOS.md)"
+    },
+    "lee_lobby": {
+      "name": "Lee Lobby", "category": "commons", "enclosed": false,
+      "polygon": [[640.0, 466.0], [722.4, 466.0], [722.4, 520.0], [640.0, 520.0]],
+      "ceiling_h": 10.0,
+      "source": "pdf: open area around the 'Lee Lobby' label, clipped to the outline; photo: double-height lobby with mezzanine"
+    },
+    "mcconomy_auditorium": {"ceiling_h": 8.0, "source": "photo: pilasters ≈ 3.5 door heights to the ceiling grid"},
+    "wiegand_gym": {"ceiling_h": 11.0, "source": "photo: ≈ 5 door heights to the clerestory sill plus truss depth"},
+    "connan_room": {"ceiling_h": 4.5, "source": "photo: flat-floor multipurpose room, estimated from door height"},
+    "university_store": {"ceiling_h": 4.0, "source": "estimated: matches the east hallway ceiling"},
+    "information_desk": {"ceiling_h": 4.0, "enclosed": false, "source": "photo/pdf: a desk counter in the east hallway, not a room; counter built as a landmark"},
+    "studio_theater": {"ceiling_h": 6.0, "source": "estimated: black-box theater, about 1.5 stories"},
+    "swimming_pool": {"ceiling_h": 8.0, "source": "estimated: natatorium, double height"}
+  }
+}
