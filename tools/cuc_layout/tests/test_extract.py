@@ -87,3 +87,10 @@ def test_kirr_ring_fixture(plan):
     assert len(rings) == 1
     x0, y0, x1, y1 = _bbox(rings[0].polygon)
     assert x1 - x0 == pytest.approx(57.8 + 6.7, abs=1.5)
+
+
+def test_partitions(plan):
+    # Two thin gray lines close the back-of-house stretch of the corridor west of McConomy.
+    assert len(plan.partitions) == 2
+    ys = sorted(round(a[1]) for a, b in plan.partitions)
+    assert ys == [293, 357]

@@ -33,6 +33,7 @@ OUTLINE_STROKE = (0.0, 0.0, 0.0, 0.8)
 DOOR_MARKER_FILL = (0.0, 0.0, 0.0, 0.7)
 STAIR_FILL = (0.75, 0.68, 0.67, 0.9)
 RING_STROKE = (0.0, 0.0, 0.0, 0.3)
+PARTITION_STROKE = (0.0, 0.0, 0.0, 0.3)  # thin gray lines closing off back-of-house areas
 
 
 @dataclass
@@ -69,6 +70,7 @@ class Plan:
     doors: list[DoorMark] = field(default_factory=list)
     fixtures: list[Fixture] = field(default_factory=list)
     labels: list[Label] = field(default_factory=list)
+    partitions: list[tuple[Pt, Pt]] = field(default_factory=list)
 
 
 # ---------------------------------------------------------------- geometry
@@ -334,4 +336,6 @@ def extract_plan(pdf: Path) -> Plan:
 
     plan.doors = _door_markers(page) + _exterior_doors(page)
     plan.fixtures = _fixtures(page, all_words)
+    plan.partitions = [((l["x0"], l["top"]), (l["x1"], l["bottom"])) for l in page.lines
+                       if _in_plan(l) and _color(l.get("stroking_color")) == PARTITION_STROKE and l["linewidth"] > 0.5]
     return plan
