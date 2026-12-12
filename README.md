@@ -4,7 +4,7 @@ Relayline is an original tactical FPS prototype for 2–8 players, built in Godo
 
 ## Start a match
 
-1. For the Windows build, extract the ZIP and run `Relayline.exe`. To run from source, install [Godot 4.6.3](https://godotengine.org/download/archive/4.6.3-stable/) or a later compatible Godot 4 release, import `project.godot` in the Project Manager, and press **F5**. Everyone should use the same build.
+1. For the Windows build, extract the ZIP and run `Relayline.exe`. To run from source, use [Godot 4.8 Stable](https://godotengine.org/download/archive/4.8-stable/) (Standard), import `project.godot` in the Project Manager, and press **F5**. Everyone should use the same build.
 2. Select **Solo practice** to test movement and both weapons against respawning targets.
 3. For multiplayer, enter a callsign and select **Host match**. The first round starts when a second player joins.
 4. Each friend enters the host PC’s address, uses the same UDP port (default **7000**), and selects **Join match**. On the same Wi-Fi, use the host’s LAN IP. From separate homes, share the host PC through [Tailscale device sharing](https://tailscale.com/docs/features/sharing) and use its Tailscale IP. Keep the game running on the host PC throughout the session.
