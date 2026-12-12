@@ -1,0 +1,4 @@
+pdfplumber==0.11.11
+numpy
+pytest
+certifi

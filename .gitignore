@@ -7,3 +7,8 @@ references/
 # OS
 .DS_Store
 Thumbs.db
+.venv/
+__pycache__/
+.superpowers/
+tools/cuc_layout/.cache/
+tools/screenshots/
