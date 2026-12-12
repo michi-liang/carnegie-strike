@@ -14,7 +14,7 @@ from pathlib import Path
 from . import sources
 from .extract import extract_plan, point_in_polygon as plan_point_in_polygon
 from .fit import Fit, fit_outline
-from .walls import Door, Space, build_walls, point_in_polygon
+from .walls import Door, Space, cut_walls, merge_lines, point_in_polygon, snap_doors
 
 ROOT = Path(__file__).resolve().parents[2]
 OVERRIDES = ROOT / "map" / "cuc_1f" / "overrides.json"
@@ -45,7 +45,9 @@ def _circle(center, radius, segments):
              center[1] + radius * math.sin(2 * math.pi * i / segments)) for i in range(segments)]
 
 
-def _space_at(pt, spaces: list[dict]) -> str:
+def _space_at(pt, spaces: list[dict], outline_m=None) -> str:
+    if outline_m is not None and not point_in_polygon(pt, outline_m):
+        return "outside"
     for s in spaces:
         if s["enclosed"] and point_in_polygon(pt, s["polygon"]):
             return s["id"]
@@ -123,53 +125,45 @@ def build_layout() -> dict:
             space["locked_reason"] = overrides["playable"]["reason_locked"]
     use("playable", sorted(playable_ids), overrides["playable"]["source"], overrides["playable"]["reason_locked"])
 
-    # ---- doors
+    # ---- doors: snap every marker onto its wall first (marker triangles don't give a reliable
+    # direction), then read the two sides, width and lock state from the snapped position.
+    outline_m = [to_m(p) for p in plan.outline]
+    wall_spaces = [Space(s["id"], s["category"], s["polygon"], s["ceiling_h"], s["enclosed"], s["floor_y"]) for s in spaces]
+    partitions = [(to_m(a), to_m(b)) for a, b in plan.partitions]
+    lines = merge_lines(outline_m, wall_spaces, partitions)
+
     doors: list[Door] = []
     for mark in sorted(plan.doors, key=lambda d: (d.pos[1], d.pos[0])):
         if not mark.exterior and not plan_point_in_polygon(mark.pos, plan.outline):
             continue  # entrance arrows outside the building duplicate the exterior jamb doors
-        pos = to_m(mark.pos)
-        rad = math.radians(mark.dir_deg)
-        ahead_pt = (mark.pos[0] + math.cos(rad), mark.pos[1] + math.sin(rad))
-        ahead = to_m(ahead_pt)
-        d = (ahead[0] - pos[0], ahead[1] - pos[1])
-        n = math.hypot(*d)
-        d = (d[0] / n, d[1] / n)
-        if mark.exterior:
-            # dir_deg is the wall direction; the opening is between the jambs.
-            axis = math.degrees(math.atan2(d[1], d[0]))
-            inside = _space_at(pos, spaces)
-            sides = ["outside", inside]
-            width = mark.width_pt * fit.scale_m_per_pt
-            source = "pdf: exterior door jambs"
-        else:
-            axis = math.degrees(math.atan2(d[0], -d[1]))  # wall runs perpendicular to the arrow
-            into = _space_at((pos[0] + d[0] * DOOR_PROBE_M, pos[1] + d[1] * DOOR_PROBE_M), spaces)
-            back = _space_at((pos[0] - d[0] * DOOR_PROBE_M, pos[1] - d[1] * DOOR_PROBE_M), spaces)
-            sides = [into, back] if into != back else [into]
-            served = by_id.get(into) or by_id.get(back)
-            category = served["category"] if served else "corridor"
-            width = door_widths["value"].get(category, 0.9)
-            source = "pdf: door marker; " + door_widths["source"]
-        locked = mark.exterior or any(s != "corridor" and not by_id[s]["playable"] for s in sides)
-        doors.append(Door(f"d{len(doors):03d}", pos, axis, width, sides, mark.exterior, locked, source))
-
+        width = mark.width_pt * fit.scale_m_per_pt if mark.exterior else 0.0
+        source = "pdf: exterior door jambs" if mark.exterior else "pdf: door marker; " + door_widths["source"]
+        doors.append(Door("", to_m(mark.pos), 0.0, width, [], mark.exterior, True, source))
     for extra in overrides.get("extra_doors", []):
-        pos = to_m(tuple(extra["pos_pt"]))
-        axis = 0.0 if extra["axis"] == "x" else 90.0
-        rad = math.radians(axis)
-        n = (-math.sin(rad), math.cos(rad))
-        a = _space_at((pos[0] + n[0] * DOOR_PROBE_M, pos[1] + n[1] * DOOR_PROBE_M), spaces)
-        b = _space_at((pos[0] - n[0] * DOOR_PROBE_M, pos[1] - n[1] * DOOR_PROBE_M), spaces)
-        sides = [a, b] if a != b else [a]
-        locked = any(s != "corridor" and not by_id[s]["playable"] for s in sides)
-        doors.append(Door(f"d{len(doors):03d}", pos, axis, extra["width"], sides, False, locked, extra["source"]))
+        doors.append(Door("", to_m(tuple(extra["pos_pt"])), 0.0, extra["width"], [], False, True, extra["source"]))
         use(f"extra_doors.{extra['id']}", extra["pos_pt"], extra["source"])
+    snap_doors(doors, lines)
 
-    outline_m = [to_m(p) for p in plan.outline]
-    wall_spaces = [Space(s["id"], s["category"], s["polygon"], s["ceiling_h"], s["enclosed"], s["floor_y"]) for s in spaces]
-    partitions = [(to_m(a), to_m(b)) for a, b in plan.partitions]
-    walls = build_walls(outline_m, wall_spaces, doors, corridor_ceiling_h=corridor_h, partitions=partitions)
+    kept: list[Door] = []
+    for door in doors:
+        rad = math.radians(door.axis_deg)
+        n = (-math.sin(rad), math.cos(rad))
+        a = _space_at((door.pos[0] + n[0] * DOOR_PROBE_M, door.pos[1] + n[1] * DOOR_PROBE_M), spaces, outline_m)
+        b = _space_at((door.pos[0] - n[0] * DOOR_PROBE_M, door.pos[1] - n[1] * DOOR_PROBE_M), spaces, outline_m)
+        if getattr(door, "_line", None) is None or a == b:
+            continue  # no wall within reach (e.g. a curved wall made of short facets): nothing to cut
+        door.spaces = [a, b]
+        if door.exterior:
+            door.locked = True
+        else:
+            if door.width == 0.0:
+                served = [by_id[s] for s in (a, b) if s in by_id]
+                door.width = door_widths["value"].get(served[0]["category"] if served else "corridor", 0.9)
+            door.locked = any(s not in ("corridor", "outside") and not by_id[s]["playable"] for s in (a, b))
+        door.id = f"d{len(kept):03d}"
+        kept.append(door)
+    doors = kept
+    walls = cut_walls(lines, doors, wall_spaces, corridor_ceiling_h=corridor_h)
 
     fixtures = [{"kind": f.kind, "polygon": [_rp(to_m(p)) for p in f.polygon], "source": "pdf"} for f in plan.fixtures]
     labels = [{"text": l.text, "pos": _rp(to_m(l.pos))} for l in plan.labels]

@@ -57,11 +57,14 @@ func _initialize() -> void:
 		var axis := deg_to_rad(d.axis_deg)
 		var along := Vector3(cos(axis), 0, sin(axis))
 		var n := Vector3(-along.z, 0, along.x)
-		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + n * 0.6, p - n * 0.6))
-		if d.locked and hit.is_empty():
-			locked_open.append(d.id)
-		elif not d.locked and not hit.is_empty():
-			open_blocked.append(d.id)
+		# Cast across the whole opening (center and near both jambs), not only through the center.
+		for offset: float in [0.0, -(float(d.width) * 0.5 - 0.15), float(d.width) * 0.5 - 0.15]:
+			var q := p + along * offset
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(q + n * 0.6, q - n * 0.6))
+			if d.locked and hit.is_empty() and not locked_open.has(d.id):
+				locked_open.append(d.id)
+			elif not d.locked and not hit.is_empty() and not open_blocked.has(d.id):
+				open_blocked.append(d.id)
 	_check(open_blocked.is_empty(), "unlocked doors are open (blocked: %s)" % [open_blocked])
 	# Doors into a sunken space keep a solid sill below corridor level.
 	var no_sill: Array = []

@@ -169,8 +169,11 @@ def _wall_height(line: _Line, t0: float, t1: float, spaces: list[Space], corrido
     return best
 
 
-def build_walls(outline_m: list[Pt], spaces: list[Space], doors: list[Door], corridor_ceiling_h: float,
-                partitions: list[tuple[Pt, Pt]] | None = None) -> list[Wall]:
+JOINT_SNAP_M = 0.6
+MIN_DOOR_WALL_M = 1.5
+
+
+def merge_lines(outline_m: list[Pt], spaces: list[Space], partitions: list[tuple[Pt, Pt]] | None = None) -> list[_Line]:
     lines: list[_Line] = []
     for a, b in partitions or []:
         line = _edge_line(a, b, exterior=False)
@@ -189,22 +192,88 @@ def build_walls(outline_m: list[Pt], spaces: list[Space], doors: list[Door], cor
             if line:
                 lines.append(line)
     merged = _merge_all(lines)
+    _close_joints(merged)
+    return merged
 
-    # Cut door gaps on the nearest wall line within DOOR_SNAP_M.
+
+def _thickness(line: _Line) -> float:
+    return EXTERIOR_THICKNESS_M if line.exterior else INTERIOR_THICKNESS_M
+
+
+def _close_joints(lines: list[_Line]) -> None:
+    """Averaging merged lines leaves perpendicular walls ending short of each other (the PDF draws
+    each room's own edge). Extend or trim every line end that is near a crossing wall so it
+    reaches that wall's far face."""
+    updates = []
+    ends = [(line, line.point(line.t0)) for line in lines] + [(line, line.point(line.t1)) for line in lines]
+    for line in lines:
+        n = line.normal
+        for which in ("t0", "t1"):
+            t_end = getattr(line, which)
+            end = line.point(t_end)
+            # Connected to another wall's end (a polyline vertex): only a real corner (not the next
+            # facet of a curve) is considered, so curves stay intact.
+            connected = [other for other, p in ends if other is not line and math.dist(end, p) < 0.02]
+            best = None
+            for other in (connected or lines):
+                if other is line:
+                    continue
+                on = other.normal
+                denom = on[0] * line.direction[0] + on[1] * line.direction[1]
+                if abs(denom) < 0.5:  # roughly parallel: not a joint
+                    continue
+                dist = abs(end[0] * on[0] + end[1] * on[1] - other.offset)
+                along = end[0] * other.direction[0] + end[1] * other.direction[1]
+                if dist > JOINT_SNAP_M or not (other.t0 - JOINT_SNAP_M <= along <= other.t1 + JOINT_SNAP_M):
+                    continue
+                t_hit = (other.offset - line.offset * (on[0] * n[0] + on[1] * n[1])) / denom
+                reach = _thickness(other) * 0.5 / abs(denom)
+                new_t = t_hit + reach if which == "t1" else t_hit - reach
+                if connected:
+                    if best is None or dist < best[0]:
+                        best = (dist, new_t)
+                else:
+                    # Free end: only extend, and reach the farthest wall in range so doubled
+                    # walls (two drawn edges a few tenths apart) leave no slot.
+                    extension = new_t - t_end if which == "t1" else t_end - new_t
+                    if 0.0 < extension <= JOINT_SNAP_M + 0.15 and (best is None or extension > best[0]):
+                        best = (extension, new_t)
+            if best:
+                updates.append((line, which, best[1]))
+    for line, which, value in updates:
+        setattr(line, which, value)
+
+
+def snap_doors(doors: list[Door], lines: list[_Line]) -> None:
+    """Move each door onto the nearest wall line within DOOR_SNAP_M and align it with that wall.
+    (The PDF's door markers are near-equilateral triangles, so their own direction is unreliable.)"""
     for door in doors:
         best = None
-        for line in merged:
+        for line in lines:
             n = line.normal
             dist = abs(door.pos[0] * n[0] + door.pos[1] * n[1] - line.offset)
             t = door.pos[0] * line.direction[0] + door.pos[1] * line.direction[1]
-            if dist <= DOOR_SNAP_M and line.t0 - 0.1 <= t <= line.t1 + 0.1 and (best is None or dist < best[0]):
+            long_enough = line.t1 - line.t0 >= MIN_DOOR_WALL_M  # skip short facets of curved walls
+            if long_enough and dist <= DOOR_SNAP_M and line.t0 - 0.1 <= t <= line.t1 + 0.1 \
+                    and (best is None or dist < best[0]):
                 best = (dist, line, t)
         if best:
             _, line, t = best
-            line.gaps.append((t - door.width / 2, t + door.width / 2))
+            door.pos = line.point(t)
+            door.axis_deg = math.degrees(math.atan2(line.direction[1], line.direction[0]))
+            door._line = line  # type: ignore[attr-defined]
 
+
+def cut_walls(lines: list[_Line], doors: list[Door], spaces: list[Space], corridor_ceiling_h: float) -> list[Wall]:
+    for line in lines:
+        line.gaps = []
+    for door in doors:
+        line = getattr(door, "_line", None)
+        if line is not None:
+            t = door.pos[0] * line.direction[0] + door.pos[1] * line.direction[1]
+            line.gaps.append((t - door.width / 2, t + door.width / 2))
     walls: list[Wall] = []
-    for line in merged:
+    for line in lines:
         pieces = [(line.t0, line.t1)]
         for g0, g1 in sorted(line.gaps):
             nxt = []
@@ -218,9 +287,15 @@ def build_walls(outline_m: list[Pt], spaces: list[Space], doors: list[Door], cor
                     nxt.append((g1, p1))
             pieces = nxt
         for p0, p1 in pieces:
-            walls.append(Wall(a=line.point(p0), b=line.point(p1),
-                              thickness=EXTERIOR_THICKNESS_M if line.exterior else INTERIOR_THICKNESS_M,
+            walls.append(Wall(a=line.point(p0), b=line.point(p1), thickness=_thickness(line),
                               height=_wall_height(line, p0, p1, spaces, corridor_ceiling_h),
                               exterior=line.exterior,
                               bottom=_wall_bottom(line, p0, p1, spaces)))
     return walls
+
+
+def build_walls(outline_m: list[Pt], spaces: list[Space], doors: list[Door], corridor_ceiling_h: float,
+                partitions: list[tuple[Pt, Pt]] | None = None) -> list[Wall]:
+    lines = merge_lines(outline_m, spaces, partitions)
+    snap_doors(doors, lines)
+    return cut_walls(lines, doors, spaces, corridor_ceiling_h)

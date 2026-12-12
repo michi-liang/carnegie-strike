@@ -28,7 +28,8 @@ def test_door_gap():
     walls = build_walls([], spaces, [door], corridor_ceiling_h=4.0)
     top = [w for w in walls if abs(w.a[1]) < 1e-6 and abs(w.b[1]) < 1e-6]
     assert len(top) == 2
-    assert _total_length(top) == pytest.approx(8.2, abs=1e-6)
+    # Corners close onto the side walls' far faces (+0.1 m at each end), minus the 1.8 m door.
+    assert _total_length(top) == pytest.approx(10.2 - 1.8, abs=1e-6)
     xs = sorted([top[0].a[0], top[0].b[0], top[1].a[0], top[1].b[0]])
     assert xs[1] == pytest.approx(4.1) and xs[2] == pytest.approx(5.9)
 
@@ -67,3 +68,24 @@ def test_wall_bottom_follows_sunken_space():
     walls = build_walls([], spaces, [], corridor_ceiling_h=4.0)
     assert all(w.bottom == pytest.approx(-3.0) for w in walls)
     assert all(w.height == pytest.approx(8.0) for w in walls)
+
+
+def test_door_snaps_onto_its_wall():
+    # A marker 0.3 m off the wall with a bogus diagonal axis ends up on the wall, aligned with it.
+    spaces = [Space("a", "meeting", _square(0, 0, 10), 4.0)]
+    door = Door("d000", (5.0, 0.3), 60.0, 1.8, ["a"], exterior=False, locked=True, source="test")
+    build_walls([], spaces, [door], corridor_ceiling_h=4.0)
+    assert door.pos == pytest.approx((5.0, 0.0), abs=1e-6)
+    assert door.axis_deg % 180 == pytest.approx(0.0, abs=1e-6)
+
+
+def test_wall_joint_closes():
+    # Two rooms drawn with a 0.3 m gap at the corner: the perpendicular wall must reach the other wall's far face.
+    spaces = [Space("a", "meeting", [(0, 0), (10, 0), (10, -5), (0, -5)], 4.0),
+              Space("b", "meeting", [(10.3, 0.3), (15, 0.3), (15, 5), (10.3, 5)], 4.0)]
+    walls = build_walls([], spaces, [], corridor_ceiling_h=4.0)
+    vertical = [w for w in walls if abs(w.a[0] - w.b[0]) < 1e-6 and 10 < w.a[0] < 11]
+    horizontal = [w for w in walls if abs(w.a[1] - w.b[1]) < 1e-6 and -0.5 < w.a[1] < 0.5]
+    assert vertical and horizontal
+    assert min(min(w.a[1], w.b[1]) for w in vertical) <= min(w.a[1] for w in horizontal) - 0.09
+    assert max(max(w.a[0], w.b[0]) for w in horizontal) >= vertical[0].a[0] + 0.09

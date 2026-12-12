@@ -18,8 +18,13 @@ if [ -f "$PLAYABLE" ]; then
   cp "$PLAYABLE" "$before"
   # Build into a scratch file (Godot writes fresh node ids on every save, so don't churn the real shell).
   mkdir -p "$ROOT/tools/screenshots" && touch "$ROOT/tools/screenshots/.gdignore"
-  "$GODOT" --headless --path "$ROOT" -s res://map/cuc_1f/build_cuc.gd -- --out=res://tools/screenshots/_rebuild_check.tscn >/dev/null 2>&1
-  if cmp -s "$PLAYABLE" "$before"; then echo "PASS test_rebuild_safe"; else echo "FAIL test_rebuild_safe: cuc_1f.tscn changed"; status=1; fi
+  build_ok=1
+  "$GODOT" --headless --path "$ROOT" -s res://map/cuc_1f/build_cuc.gd -- --out=res://tools/screenshots/_rebuild_check.tscn >/dev/null 2>&1 || build_ok=0
+  # Re-running the landmark installer must not touch hand-placed markers either.
+  "$GODOT" --headless --path "$ROOT" -s res://map/cuc_1f/landmarks/install_landmarks.gd >/dev/null 2>&1 || build_ok=0
+  if [ $build_ok -eq 0 ]; then echo "FAIL test_rebuild_safe: a builder exited with an error"; status=1
+  elif cmp -s "$PLAYABLE" "$before"; then echo "PASS test_rebuild_safe"
+  else echo "FAIL test_rebuild_safe: cuc_1f.tscn changed"; status=1; fi
   rm -f "$before"
 else
   echo "INFO test_rebuild_safe skipped (cuc_1f.tscn not created yet)"

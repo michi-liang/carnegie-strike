@@ -93,9 +93,10 @@ func _check_routes(map: Node3D, groups: Dictionary, relays: Dictionary) -> void:
 	var navmesh := NavigationMesh.new()
 	navmesh.agent_radius = CAPSULE_RADIUS
 	navmesh.agent_height = CAPSULE_HEIGHT
-	navmesh.agent_max_climb = 0.3
-	navmesh.agent_max_slope = 46.0
-	navmesh.cell_size = 0.25
+	navmesh.agent_max_climb = 0.1   # player.gd has no step-up: only snap-height bumps are climbable
+	navmesh.agent_max_slope = 45.0  # CharacterBody3D default floor_max_angle
+	# 0.1 m cells: with a 0.1 m climb this allows exactly the player's 45° slopes and 0.1 m bumps.
+	navmesh.cell_size = 0.1
 	navmesh.cell_height = 0.1
 	navmesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	navmesh.geometry_collision_mask = 1
@@ -116,20 +117,34 @@ func _check_routes(map: Node3D, groups: Dictionary, relays: Dictionary) -> void:
 		if NavigationServer3D.map_get_closest_point(nav_map, probe) != Vector3.ZERO:
 			break
 	for side in ["Attack", "Defense"]:
-		var start: Vector3 = groups[side][0].global_position
-		for relay_name in relays:
-			var goal: Vector3 = relays[relay_name].global_position
-			var path := NavigationServer3D.map_get_path(nav_map, start, goal, true)
-			var length := 0.0
-			for i in range(1, path.size()):
-				length += path[i - 1].distance_to(path[i])
-			var reached := path.size() > 1 and _flat(path[path.size() - 1]).distance_to(_flat(goal)) <= 1.0 \
-				and _flat(path[0]).distance_to(_flat(start)) <= 1.0
-			var straight := _flat(start).distance_to(_flat(goal))
-			print("INFO route %s -> Relay %s: %.1f m (%.1f s at %.2f m/s), straight line %.1f m" % [
-				side, relay_name, length, length / RUN_SPEED, RUN_SPEED, straight])
-			_check(reached, "%s spawn reaches Relay %s" % [side, relay_name])
-			_check(length + 0.5 >= straight, "%s -> %s path is not shorter than the straight line" % [side, relay_name])
+		for spawn: Marker3D in groups[side]:
+			var start := spawn.global_position
+			for relay_name in relays:
+				var goal: Vector3 = relays[relay_name].global_position
+				var path := NavigationServer3D.map_get_path(nav_map, start, goal, true)
+				var length := 0.0
+				for i in range(1, path.size()):
+					length += path[i - 1].distance_to(path[i])
+				var reached := path.size() > 1 and path[path.size() - 1].distance_to(goal) <= 1.0 \
+					and _flat(path[0]).distance_to(_flat(start)) <= 1.0
+				var straight := _flat(start).distance_to(_flat(goal))
+				if spawn == groups[side][0]:
+					print("INFO route %s -> Relay %s: %.1f m (%.1f s at %.2f m/s), straight line %.1f m" % [
+						side, relay_name, length, length / RUN_SPEED, RUN_SPEED, straight])
+				_check(reached, "%s spawn %s reaches Relay %s (end %s)" % [side, spawn.name, relay_name,
+					path[path.size() - 1] if path.size() > 0 else "none"])
+				_check(length + 0.5 >= straight, "%s %s -> %s path is not shorter than the straight line" % [side, spawn.name, relay_name])
+	# Locked rooms must be unreachable: no path ends inside them.
+	var origin: Vector3 = groups.Attack[0].global_position
+	for s in layout.spaces:
+		if s.playable or not s.enclosed:
+			continue
+		var target := _interior_point(_space_poly(s.id))
+		var goal := Vector3(target.x, float(s.floor_y), target.y)
+		var path := NavigationServer3D.map_get_path(nav_map, origin, goal, true)
+		var inside := path.size() > 0 and Geometry2D.is_point_in_polygon(_flat(path[path.size() - 1]), _space_poly(s.id)) \
+			and _flat(path[path.size() - 1]).distance_to(target) < 2.0
+		_check(not inside, "locked space %s is unreachable" % s.id)
 	region.queue_free()
 
 
@@ -158,10 +173,25 @@ func _check_landmarks(map: Node3D, space: PhysicsDirectSpaceState3D, relay_a: Ma
 		c += q
 	c /= kirr.size()
 	for deg in [20.0, 160.0]:
-		var at := c + Vector2(cos(deg_to_rad(deg)), sin(deg_to_rad(deg))) * 8.55
+		var at := c + Vector2(cos(deg_to_rad(deg)), sin(deg_to_rad(deg))) * 8.1
 		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x, 9.0, at.y), Vector3(at.x, -1.0, at.y)))
 		_check(not hit.is_empty() and hit.position.y > 0.5 and hit.position.y < 2.5 and hit.normal.y > 0.85,
 			"Kirr stair at %d deg is a walkable ramp (hit %s)" % [deg, hit.get("position")])
+
+
+func _interior_point(poly: PackedVector2Array) -> Vector2:
+	var idx := Geometry2D.triangulate_polygon(poly)
+	var best := Vector2.ZERO
+	var best_area := -1.0
+	for i in range(0, idx.size(), 3):
+		var a := poly[idx[i]]
+		var b := poly[idx[i + 1]]
+		var c := poly[idx[i + 2]]
+		var area := absf((b - a).cross(c - a))
+		if area > best_area:
+			best_area = area
+			best = (a + b + c) / 3.0
+	return best
 
 
 func _label(text: String) -> Vector2:

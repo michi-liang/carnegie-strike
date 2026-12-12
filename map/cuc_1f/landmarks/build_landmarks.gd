@@ -12,7 +12,7 @@ const DIR := "res://map/cuc_1f/landmarks/"
 const MCC_STAGE_DEPTH := 4.4
 const MCC_STAGE_WIDTH := 11.3
 const MCC_STAGE_HEIGHT := 0.9
-const MCC_PIT_DEPTH := 2.3        # flat floor between stage and first row
+const MCC_PIT_DEPTH := 3.0        # flat front aisle between stage and first row (stage stairs land here)
 const MCC_ROWS := 17
 const MCC_ROW_PITCH := 0.95
 const MCC_SEAT_HEIGHT := 0.85
@@ -20,7 +20,7 @@ const MCC_ROW_SEATS := [22, 26, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 
 const SEAT_WIDTH := 0.5
 
 # Kirr Commons (CMU: 42' x 39', 24 Black Chairs; photos: twin curved stairs to a 2nd-floor landing).
-const KIRR_STAIR_MID_R := 8.55
+const KIRR_STAIR_MID_R := 8.1   # outer edge 9.1 m: 0.4 m inside the rotunda wall so the 4 m corridor ceiling never clips
 const KIRR_STAIR_WIDTH := 2.0
 const KIRR_TOP := 5.0
 const KIRR_STAIR_SWEEP := 80.0   # degrees from the side to the back-center landing
@@ -74,7 +74,7 @@ func _mcconomy() -> Node3D:
 		Vector3(MCC_STAGE_WIDTH, MCC_STAGE_HEIGHT, MCC_STAGE_DEPTH), "stage_wood")
 	for sx: float in [-1.0, 1.0]:
 		var x := cx + sx * (MCC_STAGE_WIDTH * 0.5 - 0.7)
-		_ramp(k, Vector3(x - 0.6, stage_top, z_front), Vector3(x + 0.6, floor_y, z_front + 2.4), "stage_wood")
+		_ramp(k, Vector3(x - 0.6, stage_top, z_front), Vector3(x + 0.6, floor_y, z_front + 2.2), "stage_wood")
 	# Screen and acoustic panel on the stage wall.
 	k.box(Vector3(cx, stage_top + 2.6, z_stage + 0.06), Vector3(8.0, 3.6, 0.04), "screen", false)
 	k.box(Vector3(cx, stage_top + 0.6, z_stage + 0.06), Vector3(10.0, 1.2, 0.05), "acoustic_gray", false)
