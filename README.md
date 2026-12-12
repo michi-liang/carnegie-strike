@@ -30,11 +30,11 @@ Open `main.tscn` and assign scenes to the exported fields on the **Relayline** n
 
 | Field | Scene contract |
 | --- | --- |
-| **Arena Scene** | A Node3D scene with visible geometry, lighting, and static level collision on physics layer 1. Use meters as units. Add at least four Marker3D children under each of `Spawns/Ember` and `Spawns/Tidal`, with marker positions at the players’ feet and clear of walls. Add Marker3D nodes at `Relays/A` and `Relays/B`. In a custom arena the artist supplies the visible relay markings. The capture radius is 3.4 m. |
+| **Arena Scene** | A Node3D scene with visible geometry, lighting, and static level collision on physics layer 1. Use meters as units. Add at least four Marker3D children under each of `Spawns/Attack` and `Spawns/Defense`, with marker positions at the players’ feet and clear of walls. Spawns belong to the role, not the team, so when the teams swap sides they also swap spawns. Each player faces the marker’s forward direction (negative Z). The older names `Spawns/Ember` (attack) and `Spawns/Tidal` (defense) still work. Add Marker3D nodes at `Relays/A` and `Relays/B`. In a custom arena the artist supplies the visible relay markings. The capture radius is 3.4 m. |
 | **Player Model** | A visual Node3D scene about 1.8 m tall with its origin at ground level and front facing negative Z. The game supplies the collision capsule. |
 | **Rifle View Model** and **Sidearm View Model** | Visual Node3D scenes, each facing negative Z. Adjust the preview pose in its own wrapper scene. The game mounts it 0.29 m right, 0.25 m down, and 0.57 m forward of the first-person camera. |
 
-The placeholder visuals load automatically for any field you leave empty. If you add a custom arena, keep its opening sight lines pointed toward the opposite spawn side. Ember starts facing positive X and Tidal starts facing negative X.
+The placeholder visuals load automatically for any field you leave empty. If you add a custom arena, rotate each spawn marker so players start facing into the map. In the placeholder arena, attackers start facing positive X and defenders face negative X.
 
 ## Code layout
 

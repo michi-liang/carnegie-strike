@@ -25,7 +25,10 @@ const CAPTURE := 16
 var ui: Interface
 var map_root: Node3D
 var sites: Array[Vector3] = []
+# Spawn points by role, not team: index 0 = attacking side, 1 = defending side.
+# When attack/defense swaps, the teams swap spawns too.
 var spawns: Array = [[], []]
+var spawn_yaws: Array = [[], []]
 var actors: Dictionary = {}
 var roster: Dictionary = {}
 var scores := [0, 0]
@@ -79,22 +82,28 @@ func _build_map() -> void:
 		if candidate:
 			var valid := true
 			var custom_spawns: Array = [[], []]
-			for team in range(2):
-				var group := candidate.get_node_or_null("Spawns/" + ["Ember", "Tidal"][team])
+			for side in range(2):
+				# "Attack"/"Defense"; the older "Ember"/"Tidal" names still work.
+				var group := candidate.get_node_or_null("Spawns/" + ["Attack", "Defense"][side])
+				if group == null:
+					group = candidate.get_node_or_null("Spawns/" + ["Ember", "Tidal"][side])
 				if group:
 					for child in group.get_children():
 						if child is Marker3D:
-							custom_spawns[team].append(child)
-				valid = valid and custom_spawns[team].size() >= MAX_PLAYERS / 2
+							custom_spawns[side].append(child)
+				valid = valid and custom_spawns[side].size() >= MAX_PLAYERS / 2
 			var a := candidate.get_node_or_null("Relays/A") as Marker3D
 			var b := candidate.get_node_or_null("Relays/B") as Marker3D
 			if valid and a and b:
 				add_child(candidate)
 				map_root = candidate
 				sites.assign([a.global_position, b.global_position])
-				for team in range(2):
-					for marker: Marker3D in custom_spawns[team]:
-						spawns[team].append(marker.global_position)
+				for side in range(2):
+					for marker: Marker3D in custom_spawns[side]:
+						spawns[side].append(marker.global_position)
+						# Players face the marker's forward direction (-Z).
+						var forward := -marker.global_basis.z
+						spawn_yaws[side].append(atan2(-forward.x, -forward.z))
 				return
 			candidate.free()
 		push_warning("Arena scene needs four spawn markers per team and two relay markers. Using the default arena.")
@@ -103,6 +112,9 @@ func _build_map() -> void:
 	map_root = arena
 	sites = arena.sites
 	spawns = arena.spawns
+	for side in range(2):
+		for _point in spawns[side]:
+			spawn_yaws[side].append(PI * (-0.5 if side == 0 else 0.5))
 
 func _bind(action: StringName, key: Key) -> void:
 	InputMap.add_action(action)
@@ -226,7 +238,9 @@ func _register_player(id: int, display_name: String) -> void:
 	roster[id] = {"name": display_name, "team": team, "credits": 650, "kills": 0, "deaths": 0, "slot": 1}
 	var actor := _add_actor(id, team)
 	actor.weapon = 0 if practice else 1
-	actor.respawn(_available_spawn(team, id))
+	var side := _side_of(team)
+	var index := _available_spawn(side, id)
+	actor.respawn(spawns[side][index], spawn_yaws[side][index])
 	if phase in [LIVE, RESULT, FINISHED] and not practice:
 		actor.apply_health(0)
 
@@ -241,16 +255,20 @@ func _add_actor(id: int, team: int) -> Player:
 	actors[id] = actor
 	return actor
 
-func _available_spawn(team: int, new_id: int) -> Vector3:
-	for point: Vector3 in spawns[team]:
+func _side_of(team: int) -> int:
+	return 0 if team == attackers else 1
+
+func _available_spawn(side: int, new_id: int) -> int:
+	for index in spawns[side].size():
+		var point: Vector3 = spawns[side][index]
 		var occupied := false
 		for id in actors:
 			if id != new_id and actors[id].health > 0 and actors[id].position.distance_squared_to(point) < 1.0:
 				occupied = true
 				break
 		if not occupied:
-			return point
-	return spawns[team][0]
+			return index
+	return 0
 
 func _remove_actor(id: int) -> void:
 	if not actors.has(id):
@@ -297,11 +315,12 @@ func _spawn_round() -> void:
 	var counts := [0, 0]
 	for id in roster:
 		var actor: Player = actors[id]
-		var team := actor.team
+		var side := _side_of(actor.team)
+		var index: int = counts[side] % spawns[side].size()
 		roster[id].slot = 1
 		actor.weapon = 1
-		actor.respawn(spawns[team][counts[team] % spawns[team].size()])
-		counts[team] += 1
+		actor.respawn(spawns[side][index], spawn_yaws[side][index])
+		counts[side] += 1
 
 func buy_weapon(slot: int) -> void:
 	if not running:
@@ -454,7 +473,7 @@ func _tick_weapon(actor: Player, delta: float) -> void:
 func _respawn_target(target: Player, at: Vector3) -> void:
 	await get_tree().create_timer(1.4).timeout
 	if running and practice and is_instance_valid(target):
-		target.respawn(at)
+		target.respawn(at, target.rotation.y)
 
 func _tick_round(delta: float) -> void:
 	if phase not in [BUY, LIVE, RESULT]:

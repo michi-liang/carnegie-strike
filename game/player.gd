@@ -162,10 +162,10 @@ func equip(slot: int) -> void:
 	if held_model:
 		_build_view_model()
 
-func respawn(at: Vector3) -> void:
+func respawn(at: Vector3, yaw: float = NAN) -> void:
 	position = at
 	velocity = Vector3.ZERO
-	rotation.y = PI * (0.5 if team == 1 else -0.5)
+	rotation.y = yaw if not is_nan(yaw) else PI * (0.5 if team == 1 else -0.5)
 	pitch = 0.0
 	health = 100
 	equip(weapon)
