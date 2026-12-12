@@ -19,6 +19,10 @@ var surfaces: Dictionary = {}   # group -> material name -> SurfaceTool
 
 
 func _initialize() -> void:
+	var out_path := OUT
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--out="):
+			out_path = arg.trim_prefix("--out=")
 	layout = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT))
 	corridor_h = float(layout.corridor_ceiling_h)
 	outline = _poly(layout.outline)
@@ -42,8 +46,8 @@ func _initialize() -> void:
 	var packed := PackedScene.new()
 	var err := packed.pack(root)
 	if err == OK:
-		err = ResourceSaver.save(packed, OUT)
-	print("INFO build_cuc: wrote %s (%d walls, %d doors) err=%d" % [OUT, layout.walls.size(), layout.doors.size(), err])
+		err = ResourceSaver.save(packed, out_path)
+	print("INFO build_cuc: wrote %s (%d walls, %d doors) err=%d" % [out_path, layout.walls.size(), layout.doors.size(), err])
 	root.free()
 	quit(0 if err == OK else 1)
 
