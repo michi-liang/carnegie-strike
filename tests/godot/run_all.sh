@@ -25,8 +25,10 @@ fi
 
 for t in "${tests[@]}"; do
   rel="res://${t#"$ROOT"/}"
-  out="$("$GODOT" --headless --path "$ROOT" -s "$rel" 2>&1)"
+  # --quit-after stops a test that died before calling quit(); such a test never prints PASS.
+  out="$("$GODOT" --headless --path "$ROOT" --quit-after 20000 -s "$rel" 2>&1)"
   code=$?
+  if [ $code -eq 0 ] && ! echo "$out" | grep -q '^PASS'; then code=1; fi
   echo "$out" | grep -E '^(PASS|FAIL|INFO)' || true
   echo "$out" | grep -E 'SCRIPT ERROR|Parse Error' | head -5 || true
   if [ $code -ne 0 ]; then

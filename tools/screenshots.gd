@@ -20,6 +20,10 @@ func _initialize() -> void:
 	gd.close()
 
 	root.size = Vector2i(1600, 900)
+	if scene_path == "res://main.tscn":
+		await _viewmodels()
+		quit(0)
+		return
 	var scene: Node3D = load(scene_path).instantiate()
 	root.add_child(scene)
 	if scene.find_children("*", "WorldEnvironment", true, false).is_empty():
@@ -52,6 +56,22 @@ func _initialize() -> void:
 		print("INFO screenshot ", ProjectSettings.globalize_path(path))
 		cam.queue_free()
 	quit(0)
+
+
+## First-person shots holding each weapon, in solo practice on the real map.
+func _viewmodels() -> void:
+	var main: Node = load("res://main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	main.start_practice()
+	var player = main.actors.get(1)
+	for slot in [0, 1]:
+		player.equip(slot)
+		for i in 30:
+			await process_frame
+		var path := OUT_DIR + "viewmodel_%s.png" % ["rifle", "sidearm"][slot]
+		root.get_texture().get_image().save_png(path)
+		print("INFO screenshot ", ProjectSettings.globalize_path(path))
 
 
 func _add_preview_lighting() -> void:
