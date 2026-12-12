@@ -50,6 +50,7 @@ class Wall:
     thickness: float
     height: float
     exterior: bool
+    bottom: float = 0.0          # lowest floor on either side (sunken spaces pull walls down)
 
 
 @dataclass
@@ -130,6 +131,24 @@ def point_in_polygon(pt: Pt, poly: list[Pt]) -> bool:
     return inside
 
 
+def floor_at(pt: Pt, spaces: list[Space]) -> float:
+    for space in spaces:
+        if point_in_polygon(pt, space.polygon):
+            return space.floor_y
+    return 0.0
+
+
+def _wall_bottom(line: _Line, t0: float, t1: float, spaces: list[Space]) -> float:
+    n = line.normal
+    lowest = 0.0
+    steps = max(2, int((t1 - t0) / 2.0) + 2)
+    for i in range(steps):
+        p = line.point(t0 + (t1 - t0) * (i + 0.5) / steps)
+        for side in (-0.5, 0.5):
+            lowest = min(lowest, floor_at((p[0] + n[0] * side, p[1] + n[1] * side), spaces))
+    return lowest
+
+
 def ceiling_at(pt: Pt, spaces: list[Space], corridor_ceiling_h: float) -> float:
     for space in spaces:
         if point_in_polygon(pt, space.polygon):
@@ -202,5 +221,6 @@ def build_walls(outline_m: list[Pt], spaces: list[Space], doors: list[Door], cor
             walls.append(Wall(a=line.point(p0), b=line.point(p1),
                               thickness=EXTERIOR_THICKNESS_M if line.exterior else INTERIOR_THICKNESS_M,
                               height=_wall_height(line, p0, p1, spaces, corridor_ceiling_h),
-                              exterior=line.exterior))
+                              exterior=line.exterior,
+                              bottom=_wall_bottom(line, p0, p1, spaces)))
     return walls

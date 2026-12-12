@@ -120,7 +120,8 @@ func _shots() -> Array:
 	return [
 		{"name": "overhead", "from": Vector3(center.x, 120, center.y), "to": Vector3(center.x, 0, center.y),
 			"size": (hi.y - lo.y) * 1.04},
-		{"name": "lee_lobby", "from": lee + Vector3(0, 0, 3), "to": lee + Vector3(0, 0, -10)},
+		{"name": "lee_lobby", "from": lee + Vector3(0, 0, -1), "to": lee + Vector3(0, 0, -14)},
+		{"name": "lee_glass", "from": lee + Vector3(0, 0, -9), "to": lee + Vector3(0, 2.5, 2)},
 		{"name": "east_hall", "from": Vector3(hall_x, EYE, store.z + 8), "to": Vector3(hall_x, EYE, store.z - 20)},
 		{"name": "mcconomy", "from": mcc + Vector3(0, 2.0, 9), "to": mcc + Vector3(0, 0, -10)},
 		{"name": "gym", "from": gym + Vector3(0, 0, -15), "to": gym + Vector3(0, 0, 10)},

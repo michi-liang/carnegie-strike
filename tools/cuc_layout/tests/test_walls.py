@@ -60,3 +60,10 @@ def test_partition_segments_become_walls():
     assert len(walls) == 1
     assert walls[0].height == pytest.approx(4.0)
     assert not walls[0].exterior
+
+
+def test_wall_bottom_follows_sunken_space():
+    spaces = [Space("pit", "meeting", _square(0, 0, 10), 8.0, floor_y=-3.0)]
+    walls = build_walls([], spaces, [], corridor_ceiling_h=4.0)
+    assert all(w.bottom == pytest.approx(-3.0) for w in walls)
+    assert all(w.height == pytest.approx(8.0) for w in walls)

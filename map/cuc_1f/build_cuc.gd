@@ -53,17 +53,33 @@ func _initialize() -> void:
 func _build_floors(group: Node3D) -> void:
 	var body := _body(group, "FloorBody")
 	var faces := PackedVector3Array()
+	var pieces: Array = []
 	for tri in _triangulate(outline):
-		var a := Vector3(tri[0].x, 0, tri[0].y)
-		var b := Vector3(tri[1].x, 0, tri[1].y)
-		var c := Vector3(tri[2].x, 0, tri[2].y)
-		_tri(group, "terrazzo", a, b, c, Vector3.UP)
-		faces.append_array([a, b, c])
+		pieces.append(PackedVector2Array(tri))
+	var sunken: Array = layout.spaces.filter(func(s): return float(s.floor_y) < -0.01)
+	for s in sunken:
+		pieces = _subtract(pieces, _poly(s.polygon))
+	for piece in pieces:
+		for tri in _triangulate(piece):
+			var a := _v3(tri[0], 0.0)
+			var b := _v3(tri[1], 0.0)
+			var c := _v3(tri[2], 0.0)
+			_tri(group, "terrazzo", a, b, c, Vector3.UP)
+			faces.append_array([a, b, c])
+	for s in sunken:
+		var y := float(s.floor_y)
+		for piece in Geometry2D.intersect_polygons(_poly(s.polygon), outline):
+			for tri in _triangulate(piece):
+				var a := _v3(tri[0], y)
+				var b := _v3(tri[1], y)
+				var c := _v3(tri[2], y)
+				_tri(group, Materials.for_space(s.id, s.category).floor, a, b, c, Vector3.UP)
+				faces.append_array([a, b, c])
 	_concave(body, faces)
 	# Visual floor finishes for the named public spaces.
 	for s in layout.spaces:
 		var finish: String = Materials.for_space(s.id, s.category).floor
-		if finish == "terrazzo" or not s.playable:
+		if finish == "terrazzo" or not s.playable or float(s.floor_y) < -0.01:
 			continue
 		for piece in Geometry2D.intersect_polygons(_poly(s.polygon), outline):
 			for tri in _triangulate(piece):
@@ -83,8 +99,9 @@ func _build_walls(group: Node3D) -> void:
 		var along := Vector3(b.x - a.x, 0, b.y - a.y) / length
 		var normal := Vector3(-along.z, 0, along.x)
 		var t := float(w.thickness)
-		var h := float(w.height)
-		var mid := Vector3((a.x + b.x) * 0.5, h * 0.5, (a.y + b.y) * 0.5)
+		var bottom := float(w.get("bottom", 0.0))
+		var h := float(w.height) - bottom
+		var mid := Vector3((a.x + b.x) * 0.5, bottom + h * 0.5, (a.y + b.y) * 0.5)
 		# Each face gets the finish of the space on its side; the two halves meet on the wall line.
 		for side: float in [1.0, -1.0]:
 			var probe := Vector2(mid.x, mid.z) + Vector2(normal.x, normal.z) * side * 0.6
@@ -188,6 +205,14 @@ func _build_doors(group: Node3D) -> void:
 		var top := EXTERIOR_DOOR_TOP if d.exterior else DOOR_TOP
 		var thickness := 0.3 if d.exterior else 0.2
 		var n2 := Vector2(normal.x, normal.z)
+		var floor_lo := minf(_floor_at(p + n2 * 0.6), _floor_at(p - n2 * 0.6))
+		if floor_lo < -0.01:
+			var sill_mid := Vector3(p.x, floor_lo * 0.5, p.y)
+			var sill_half := Vector3(width * 0.5 + 0.01, -floor_lo * 0.5, thickness * 0.5)
+			for side: float in [1.0, -1.0]:
+				_box(group, _wall_finish(p + n2 * side * 0.6), sill_mid + normal * side * thickness * 0.25, along, normal,
+					Vector3(sill_half.x, sill_half.y, thickness * 0.25))
+			_box_shape(body, sill_mid, along, normal, sill_half)
 		var header_h := maxf(_ceiling_at(p + n2 * 0.6), _ceiling_at(p - n2 * 0.6))
 		if not d.exterior:
 			header_h = maxf(header_h, corridor_h)
@@ -215,6 +240,11 @@ func _space_at(p: Vector2, enclosed_only: bool):
 		if Geometry2D.is_point_in_polygon(p, _poly(s.polygon)):
 			return s
 	return null
+
+
+func _floor_at(p: Vector2) -> float:
+	var s = _space_at(p, false)
+	return 0.0 if s == null else float(s.floor_y)
 
 
 func _ceiling_at(p: Vector2) -> float:

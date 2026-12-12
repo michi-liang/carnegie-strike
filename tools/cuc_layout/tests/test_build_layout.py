@@ -94,3 +94,15 @@ def _near_outline(p, outline, tol=0.6):
         if math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz) <= tol:
             return True
     return False
+
+
+def test_mcconomy_is_a_sunken_bowl_with_back_entrances(layout):
+    mcc = next(s for s in layout["spaces"] if s["id"] == "mcconomy_auditorium")
+    assert mcc["floor_y"] == pytest.approx(-3.0)
+    doors = [d for d in layout["doors"] if "mcconomy_auditorium" in d["spaces"] and not d["locked"]]
+    # East stage door + the two back-corner entrances from CMU's seating diagram.
+    assert len(doors) >= 3
+    zs = sorted(d["pos"][1] for d in doors)
+    assert zs[-1] > 18 and zs[-2] > 18, "two entrances at the back (+z) corners"
+    for w in layout["walls"]:
+        assert "bottom" in w

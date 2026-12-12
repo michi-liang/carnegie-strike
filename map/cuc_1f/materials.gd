@@ -35,6 +35,42 @@ static func definitions() -> Dictionary:
 		"ceiling_black": {"shader": TILE_SHADER, "base_color": Color("#1a1a1a"), "grout_color": Color("#2c2c2c"),
 			"tile_size": Vector2(0.6, 0.6), "grout_width": 0.012, "roughness_value": 0.9},
 		"ceiling_white": {"albedo": Color("#e8e8e6"), "roughness": 0.85},
+		# Landmarks and props
+		"black_leather": {"albedo": Color("#141414"), "roughness": 0.35},
+		"chrome": {"albedo": Color("#c9ccd0"), "roughness": 0.15, "metallic": 0.9},
+		"table_white": {"albedo": Color("#eeeeec"), "roughness": 0.5},
+		"carpet_kirr": {"albedo": Color("#8a8d92"), "roughness": 0.95},
+		"stair_carpet": {"albedo": Color("#2b2b2e"), "roughness": 0.9},
+		"red_banner": {"albedo": Color("#b5121b"), "roughness": 0.7},
+		"kiosk_red": {"albedo": Color("#c41e2a"), "roughness": 0.4},
+		"skylight": {"albedo": Color("#ffffff"), "emission": Color("#eaf2ff"), "emission_energy": 3.0},
+		"seat_shell": {"albedo": Color("#1c1c1e"), "roughness": 0.45},
+		"seat_cushion": {"albedo": Color("#5aa5b0"), "roughness": 0.9},
+		"stage_wood": {"shader": TILE_SHADER, "base_color": Color("#c99a62"), "grout_color": Color("#b2844f"),
+			"tile_size": Vector2(2.4, 0.09), "grout_width": 0.002, "plank_variation": 0.05, "roughness_value": 0.3},
+		"acoustic_gray": {"albedo": Color("#4b4e55"), "roughness": 0.95},
+		"screen": {"albedo": Color("#f2f2f2"), "emission": Color("#f2f2f2"), "emission_energy": 0.25},
+		"steel_white": {"albedo": Color("#e6e7e8"), "roughness": 0.5, "metallic": 0.3},
+		"steel_gray": {"albedo": Color("#8c939b"), "roughness": 0.45, "metallic": 0.5},
+		"line_red": {"albedo": Color("#c3222c"), "roughness": 0.3},
+		"line_white": {"albedo": Color("#f4f4f4"), "roughness": 0.3},
+		"backboard": {"albedo": Color(1, 1, 1, 0.45), "roughness": 0.1, "transparent": true},
+		"rim_orange": {"albedo": Color("#e0561b"), "roughness": 0.4, "metallic": 0.4},
+		"clerestory": {"albedo": Color("#dfe9f3"), "emission": Color("#dfe9f3"), "emission_energy": 1.5},
+		"oak": {"albedo": Color("#d6b98c"), "roughness": 0.55},
+		"counter_top": {"albedo": Color("#f0efeb"), "roughness": 0.3},
+		"shelf_white": {"albedo": Color("#e3e1dc"), "roughness": 0.6},
+		"merch_red": {"albedo": Color("#a3171f"), "roughness": 0.8},
+		"merch_gray": {"albedo": Color("#6b6e74"), "roughness": 0.8},
+		"terracotta_chair": {"albedo": Color("#8a4b3e"), "roughness": 0.6},
+		"daylight_glass": {"albedo": Color("#cfe3f2"), "emission": Color("#d8e8f5"), "emission_energy": 2.2},
+		"mullion": {"albedo": Color("#f5f5f5"), "roughness": 0.4},
+		"perforated_metal": {"albedo": Color("#8c939b"), "roughness": 0.5, "metallic": 0.4},
+		"glass_orange": {"albedo": Color("#ff7a1a"), "emission": Color("#ff7a1a"), "emission_energy": 0.8, "roughness": 0.1},
+		"glass_yellow": {"albedo": Color("#ffd21f"), "emission": Color("#ffd21f"), "emission_energy": 0.8, "roughness": 0.1},
+		"glass_blue": {"albedo": Color("#1f8bff"), "emission": Color("#1f8bff"), "emission_energy": 0.8, "roughness": 0.1},
+		"glass_green": {"albedo": Color("#3ccf4e"), "emission": Color("#3ccf4e"), "emission_energy": 0.8, "roughness": 0.1},
+		"glass_magenta": {"albedo": Color("#e0338f"), "emission": Color("#e0338f"), "emission_energy": 0.8, "roughness": 0.1},
 		# Doors
 		"door_wood": {"albedo": Color("#8a6a48"), "roughness": 0.6},
 		"door_metal": {"albedo": Color("#8c939b"), "roughness": 0.4, "metallic": 0.6},
@@ -61,6 +97,10 @@ static func make(name: String) -> Material:
 	s.metallic = d.get("metallic", 0.0)
 	if d.get("transparent", false):
 		s.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	if d.has("emission"):
+		s.emission_enabled = true
+		s.emission = d.emission
+		s.emission_energy_multiplier = d.get("emission_energy", 1.0)
 	return s
 
 

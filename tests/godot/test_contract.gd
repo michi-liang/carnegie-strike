@@ -81,6 +81,9 @@ func _initialize() -> void:
 			var walk := space.intersect_ray(PhysicsRayQueryParameters3D.create(edge + Vector3.UP * 1.5, edge + Vector3.DOWN * 1.0))
 			_check(not walk.is_empty() and walk.normal.y > 0.7, "Relay %s capture circle has walkable floor at %d deg" % [relay.name, i * 45])
 
+	# --- landmarks
+	_check_landmarks(map, space, relay_a)
+
 	# --- routes
 	await _check_routes(map, groups, {"A": relay_a, "B": relay_b})
 	_finish()
@@ -96,7 +99,7 @@ func _check_routes(map: Node3D, groups: Dictionary, relays: Dictionary) -> void:
 	navmesh.cell_height = 0.1
 	navmesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	navmesh.geometry_collision_mask = 1
-	navmesh.filter_baking_aabb = AABB(Vector3(-80, -1, -100), Vector3(160, 3.5, 200))  # floor level only
+	navmesh.filter_baking_aabb = AABB(Vector3(-80, -4, -100), Vector3(160, 7.5, 200))  # floor level incl. the McConomy bowl, below the 4 m ceilings
 	var source := NavigationMeshSourceGeometryData3D.new()
 	NavigationServer3D.parse_source_geometry_data(navmesh, source, map)
 	NavigationServer3D.bake_from_source_geometry_data(navmesh, source)
@@ -128,6 +131,37 @@ func _check_routes(map: Node3D, groups: Dictionary, relays: Dictionary) -> void:
 			_check(reached, "%s spawn reaches Relay %s" % [side, relay_name])
 			_check(length + 0.5 >= straight, "%s -> %s path is not shorter than the straight line" % [side, relay_name])
 	region.queue_free()
+
+
+func _check_landmarks(map: Node3D, space: PhysicsDirectSpaceState3D, relay_a: Marker3D) -> void:
+	var landmarks := map.get_node_or_null("Landmarks")
+	_check(landmarks != null, "Landmarks node exists")
+	if landmarks == null:
+		return
+	for name in ["Kirr", "McConomy", "Gym", "InfoDesk", "Store", "LeeLobby"]:
+		var lm := landmarks.get_node_or_null(name)
+		_check(lm != null, "landmark %s present" % name)
+		if lm == null or name == "Gym":  # the real gym floor is open: no cover props
+			continue
+		var bodies := lm.find_children("*", "CollisionObject3D", true, false)
+		_check(not bodies.is_empty(), "landmark %s has colliders" % name)
+		for body: CollisionObject3D in bodies:
+			_check(body.collision_layer == 1 and body.collision_mask == 0, "%s collider %s on layer 1" % [name, body.name])
+	# Relay A sits on McConomy's stage, down in the seating bowl.
+	var p := relay_a.global_position
+	var stage := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.5, p + Vector3.DOWN * 0.5))
+	_check(p.y < -1.5 and not stage.is_empty() and absf(stage.position.y - p.y) <= 0.15, "Relay A stands on the McConomy stage")
+	# Kirr's curved stairs are walkable ramps that climb toward the 2nd floor.
+	var kirr := _space_poly("kirr_commons")
+	var c := Vector2.ZERO
+	for q in kirr:
+		c += q
+	c /= kirr.size()
+	for deg in [20.0, 160.0]:
+		var at := c + Vector2(cos(deg_to_rad(deg)), sin(deg_to_rad(deg))) * 8.55
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x, 9.0, at.y), Vector3(at.x, -1.0, at.y)))
+		_check(not hit.is_empty() and hit.position.y > 0.5 and hit.position.y < 2.5 and hit.normal.y > 0.85,
+			"Kirr stair at %d deg is a walkable ramp (hit %s)" % [deg, hit.get("position")])
 
 
 func _label(text: String) -> Vector2:

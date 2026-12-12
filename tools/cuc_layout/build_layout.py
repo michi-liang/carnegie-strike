@@ -154,6 +154,18 @@ def build_layout() -> dict:
         locked = mark.exterior or any(s != "corridor" and not by_id[s]["playable"] for s in sides)
         doors.append(Door(f"d{len(doors):03d}", pos, axis, width, sides, mark.exterior, locked, source))
 
+    for extra in overrides.get("extra_doors", []):
+        pos = to_m(tuple(extra["pos_pt"]))
+        axis = 0.0 if extra["axis"] == "x" else 90.0
+        rad = math.radians(axis)
+        n = (-math.sin(rad), math.cos(rad))
+        a = _space_at((pos[0] + n[0] * DOOR_PROBE_M, pos[1] + n[1] * DOOR_PROBE_M), spaces)
+        b = _space_at((pos[0] - n[0] * DOOR_PROBE_M, pos[1] - n[1] * DOOR_PROBE_M), spaces)
+        sides = [a, b] if a != b else [a]
+        locked = any(s != "corridor" and not by_id[s]["playable"] for s in sides)
+        doors.append(Door(f"d{len(doors):03d}", pos, axis, extra["width"], sides, False, locked, extra["source"]))
+        use(f"extra_doors.{extra['id']}", extra["pos_pt"], extra["source"])
+
     outline_m = [to_m(p) for p in plan.outline]
     wall_spaces = [Space(s["id"], s["category"], s["polygon"], s["ceiling_h"], s["enclosed"], s["floor_y"]) for s in spaces]
     partitions = [(to_m(a), to_m(b)) for a, b in plan.partitions]
@@ -176,7 +188,8 @@ def build_layout() -> dict:
         "spaces": [{**s, "polygon": [_rp(p) for p in s["polygon"]]} for s in spaces],
         "doors": [{"id": d.id, "pos": _rp(d.pos), "axis_deg": _r(d.axis_deg), "width": _r(d.width), "spaces": d.spaces,
                    "exterior": d.exterior, "locked": d.locked, "source": d.source} for d in doors],
-        "walls": [{"a": _rp(w.a), "b": _rp(w.b), "thickness": w.thickness, "height": _r(w.height), "exterior": w.exterior}
+        "walls": [{"a": _rp(w.a), "b": _rp(w.b), "thickness": w.thickness, "height": _r(w.height),
+                   "bottom": _r(w.bottom), "exterior": w.exterior}
                   for w in walls],
         "fixtures": fixtures,
         "labels": labels,

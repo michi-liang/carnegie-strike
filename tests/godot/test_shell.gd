@@ -63,13 +63,28 @@ func _initialize() -> void:
 		elif not d.locked and not hit.is_empty():
 			open_blocked.append(d.id)
 	_check(open_blocked.is_empty(), "unlocked doors are open (blocked: %s)" % [open_blocked])
+	# Doors into a sunken space keep a solid sill below corridor level.
+	var no_sill: Array = []
+	var sunken := {}
+	for s in layout.spaces:
+		if float(s.floor_y) < -0.01:
+			sunken[s.id] = true
+	for d in layout.doors:
+		if d.spaces.any(func(sid): return sunken.has(sid)):
+			var p := Vector3(d.pos[0], -1.5, d.pos[1])
+			var axis := deg_to_rad(d.axis_deg)
+			var n := Vector3(-sin(axis), 0, cos(axis))
+			if space.intersect_ray(PhysicsRayQueryParameters3D.create(p + n * 0.6, p - n * 0.6)).is_empty():
+				no_sill.append(d.id)
+	_check(not sunken.is_empty(), "layout has a sunken space (McConomy)")
+	_check(no_sill.is_empty(), "doors into sunken spaces have sills (missing: %s)" % [no_sill])
 	_check(locked_open.is_empty(), "locked doors are closed (open: %s)" % [locked_open])
 
 	# Floor at each space centroid.
 	var bad_floor: Array = []
 	for s in layout.spaces:
 		var c := _interior_point(s.polygon)
-		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(c.x, 3.0, c.y), Vector3(c.x, -3.0, c.y)))
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(c.x, 3.0, c.y), Vector3(c.x, -6.0, c.y)))
 		if hit.is_empty() or absf(hit.position.y - float(s.floor_y)) > 0.05:
 			bad_floor.append(s.id)
 	_check(bad_floor.is_empty(), "floor under every space centroid (bad: %s)" % [bad_floor])
