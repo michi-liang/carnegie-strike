@@ -80,7 +80,10 @@ The user picked option 1.
    room polygons with their labels and fill color (the category), the building outline,
    and door/entrance markers.
 2. The same tool fits the PDF outline to the OSM footprint (scale + rotation +
-   offset). It reports the fit error and fails if it's worse than 1 m.
+   offset). It reports the fit error. **Revised 2026-12-12 (user-approved):** OSM traces the roof, so
+   the outline only has to fit with a mean and median error ≤ 2 m (measured: 1.88 / 1.40 m). The scale
+   is verified by the regulation-width squash and racquetball courts instead: each within 0.35 m and
+   the average within 3 % (measured: +1.5 %).
 3. The tool writes `map/cuc_1f/layout.json`: rooms (polygon in meters, name, category,
    floor height, ceiling height, `playable` or `locked`), walls, door openings, and an
    `overrides` list for measured or deliberate corrections, each with a reason.
