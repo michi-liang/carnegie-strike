@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://map/cuc_1f/shaders/tile_floor.gdshader" id="1_8fwm4"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_8fwm4")
+shader_parameter/base_color = Color(0.101960786, 0.101960786, 0.101960786, 1)
+shader_parameter/grout_color = Color(0.17254902, 0.17254902, 0.17254902, 1)
+shader_parameter/fleck_color = null
+shader_parameter/tile_size = Vector2(0.6, 0.6)
+shader_parameter/grout_width = 0.012
+shader_parameter/fleck_density = null
+shader_parameter/plank_variation = null
+shader_parameter/roughness_value = 0.9

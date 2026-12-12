@@ -76,6 +76,9 @@ def build_layout() -> dict:
     spaces: list[dict] = []
     seen: dict[str, int] = {}
     rooms = sorted(plan.rooms, key=lambda r: (_centroid(r.polygon)[0], _centroid(r.polygon)[1]))
+    # Drop shapes drawn outside the building (the loading docks are an outdoor yard).
+    rooms = [r for r in rooms
+             if sum(plan_point_in_polygon(p, plan.outline, margin=2.0) for p in r.polygon) >= len(r.polygon) * 0.5]
     for room in rooms:
         cx, cy = _centroid(room.polygon)
         base = snake(room.name) if room.name else f"{room.category}_{round(cx)}_{round(cy)}"

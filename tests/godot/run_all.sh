@@ -11,6 +11,18 @@ if [ ${#tests[@]} -eq 0 ]; then
   echo "no Godot tests found"
   exit 1
 fi
+# Rebuilding the generated shell must never touch the hand-maintained playable scene.
+PLAYABLE="$ROOT/map/cuc_1f/cuc_1f.tscn"
+if [ -f "$PLAYABLE" ]; then
+  before="$(mktemp)"
+  cp "$PLAYABLE" "$before"
+  "$GODOT" --headless --path "$ROOT" -s res://map/cuc_1f/build_cuc.gd >/dev/null 2>&1
+  if cmp -s "$PLAYABLE" "$before"; then echo "PASS test_rebuild_safe"; else echo "FAIL test_rebuild_safe: cuc_1f.tscn changed"; status=1; fi
+  rm -f "$before"
+else
+  echo "INFO test_rebuild_safe skipped (cuc_1f.tscn not created yet)"
+fi
+
 for t in "${tests[@]}"; do
   rel="res://${t#"$ROOT"/}"
   out="$("$GODOT" --headless --path "$ROOT" -s "$rel" 2>&1)"

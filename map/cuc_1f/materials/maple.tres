@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://map/cuc_1f/shaders/tile_floor.gdshader" id="1_xrypo"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_xrypo")
+shader_parameter/base_color = Color(0.8862745, 0.78039217, 0.6117647, 1)
+shader_parameter/grout_color = Color(0.8039216, 0.69411767, 0.52156866, 1)
+shader_parameter/fleck_color = null
+shader_parameter/tile_size = Vector2(1.8, 0.057)
+shader_parameter/grout_width = 0.0015
+shader_parameter/fleck_density = null
+shader_parameter/plank_variation = 0.06
+shader_parameter/roughness_value = 0.12

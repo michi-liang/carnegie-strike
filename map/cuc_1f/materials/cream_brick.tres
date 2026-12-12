@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://map/cuc_1f/shaders/brick_wall.gdshader" id="1_pm5mf"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_pm5mf")
+shader_parameter/brick_color = Color(0.9019608, 0.8627451, 0.78431374, 1)
+shader_parameter/mortar_color = Color(0.8117647, 0.77254903, 0.69411767, 1)
+shader_parameter/brick_size = null
+shader_parameter/mortar_width = null
+shader_parameter/variation = null
+shader_parameter/roughness_value = null

@@ -74,3 +74,23 @@ def test_playable_spaces_have_open_doors(layout):
 def test_walls_are_tall_enough(layout):
     for w in layout["walls"]:
         assert w["height"] >= layout["corridor_ceiling_h"]
+
+
+def test_spaces_are_inside_the_building(layout):
+    from tools.cuc_layout.walls import point_in_polygon
+    for s in layout["spaces"]:
+        if not s["enclosed"]:
+            continue
+        inside = sum(point_in_polygon(p, layout["outline"]) or _near_outline(p, layout["outline"]) for p in s["polygon"])
+        assert inside >= len(s["polygon"]) * 0.5, f"{s['id']} lies outside the building"
+
+
+def _near_outline(p, outline, tol=0.6):
+    for i in range(len(outline)):
+        a, b = outline[i], outline[(i + 1) % len(outline)]
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        L2 = dx * dx + dz * dz or 1e-12
+        t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / L2))
+        if math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz) <= tol:
+            return True
+    return False
