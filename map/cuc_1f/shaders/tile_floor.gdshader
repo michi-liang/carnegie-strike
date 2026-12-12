@@ -32,11 +32,18 @@ void fragment() {
 	vec2 local = p - cell * tile_size;
 	float edge = min(min(local.x, tile_size.x - local.x), min(local.y, tile_size.y - local.y));
 	vec3 color = base_color * (1.0 + (hash(cell) - 0.5) * 2.0 * plank_variation);
+	// Fade fine detail with distance (fwidth) so it averages out instead of shimmering.
+	float px = length(fwidth(p));
 	if (fleck_density > 0.0) {
 		float f = hash(floor(p * 90.0));
-		color = mix(color, fleck_color, step(1.0 - fleck_density * 0.25, f));
+		float fleck = step(1.0 - fleck_density * 0.25, f);
+		float detail = 1.0 - smoothstep(0.004, 0.02, px);
+		color = mix(color, fleck_color, mix(fleck_density * 0.25 * 0.5, fleck * 0.6, detail));
 	}
-	color = mix(grout_color, color, smoothstep(grout_width * 0.5, grout_width, edge));
+	float line_fade = 1.0 - smoothstep(grout_width, grout_width * 6.0, px);
+	float aa = max(px, 1e-5);
+	float line = 1.0 - smoothstep(grout_width * 0.5 - aa, grout_width * 0.5 + aa, edge);
+	color = mix(color, grout_color, line * line_fade);
 	ALBEDO = color;
 	ROUGHNESS = roughness_value;
 }

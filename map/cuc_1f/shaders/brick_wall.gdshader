@@ -33,7 +33,14 @@ void fragment() {
 	vec3 color = brick_color * (1.0 + (hash(cell) - 0.5) * 2.0 * variation);
 	// Horizontal surfaces (wall tops) get plain brick color.
 	float vertical = step(abs(world_normal.y), 0.5);
-	color = mix(brick_color, mix(mortar_color, color, smoothstep(mortar_width * 0.5, mortar_width, edge)), vertical);
+	float px = length(fwidth(p));
+	float aa = max(px, 1e-5);
+	float line = 1.0 - smoothstep(mortar_width * 0.5 - aa, mortar_width * 0.5 + aa, edge);
+	// Far away, mortar lines blend into an average tone instead of shimmering.
+	float fade = 1.0 - smoothstep(mortar_width, mortar_width * 5.0, px);
+	vec3 near_color = mix(color, mortar_color, line);
+	vec3 far_color = mix(brick_color, mortar_color, 0.15);
+	color = mix(brick_color, mix(far_color, near_color, fade), vertical);
 	ALBEDO = color;
 	ROUGHNESS = roughness_value;
 }
