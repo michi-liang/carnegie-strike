@@ -1,2 +1,9 @@
 .godot/
 build/
+
+# Read-only reference repos (fetched by scripts/fetch_references.sh)
+references/
+
+# OS
+.DS_Store
+Thumbs.db
