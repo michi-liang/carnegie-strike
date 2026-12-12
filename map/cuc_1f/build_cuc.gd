@@ -330,6 +330,8 @@ func _commit_surfaces(group: Node3D) -> void:
 		mi.name = "Mesh_" + finish
 		mi.mesh = st.commit()
 		mi.material_override = mats[finish]
+		# Ceilings face down, so the sun above would see only back faces; cast from both sides.
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 		group.add_child(mi)
 
 

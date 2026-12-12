@@ -1,0 +1,754 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://map/cuc_1f/cuc_1f_shell.tscn" id="1_aibyn"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_2jrcn"]
+sky_top_color = Color(0.43529412, 0.5764706, 0.76862746, 1)
+sky_horizon_color = Color(0.7882353, 0.8392157, 0.8901961, 1)
+ground_horizon_color = Color(0.6627451, 0.6431373, 0.60784316, 1)
+
+[sub_resource type="Sky" id="Sky_fxjue"]
+sky_material = SubResource("ProceduralSkyMaterial_2jrcn")
+
+[sub_resource type="Environment" id="Environment_g4efh"]
+background_mode = 2
+sky = SubResource("Sky_fxjue")
+ambient_light_source = 2
+ambient_light_color = Color(0.84705883, 0.83137256, 0.8, 1)
+ambient_light_energy = 0.35
+tonemap_mode = 4
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 1.6
+ssil_enabled = true
+sdfgi_enabled = true
+sdfgi_use_occlusion = true
+glow_enabled = true
+glow_intensity = 0.35
+glow_bloom = 0.05
+
+[node name="CUC1F" type="Node3D" unique_id=310144859]
+
+[node name="Shell" type="Node3D" parent="." unique_id=797798874 instance=ExtResource("1_aibyn")]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=960603202]
+environment = SubResource("Environment_g4efh")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=418326563]
+transform = Transform3D(-0.96313, 0.20609386, -0.17293327, 0, 0.6427876, 0.7660445, 0.2690364, 0.7378004, -0.619088, 0, 0, 0)
+light_color = Color(1, 0.95686275, 0.8784314, 1)
+light_energy = 1.4
+shadow_enabled = true
+
+[node name="Lights" type="Node3D" parent="." unique_id=1050196087]
+
+[node name="L000" type="OmniLight3D" parent="Lights" unique_id=778570541]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.673, 3, -24.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L001" type="OmniLight3D" parent="Lights" unique_id=1430423398]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.673, 9.8, -16.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 14.3
+omni_attenuation = 0.8
+
+[node name="L002" type="OmniLight3D" parent="Lights" unique_id=12445861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.673, 9.8, -8.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 14.3
+omni_attenuation = 0.8
+
+[node name="L003" type="OmniLight3D" parent="Lights" unique_id=456935367]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.673, 9.8, -0.26599884)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 14.3
+omni_attenuation = 0.8
+
+[node name="L004" type="OmniLight3D" parent="Lights" unique_id=2106378601]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.673, 9.8, 7.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 14.3
+omni_attenuation = 0.8
+
+[node name="L005" type="OmniLight3D" parent="Lights" unique_id=1125455173]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.673, 9.8, 15.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 14.3
+omni_attenuation = 0.8
+
+[node name="L006" type="OmniLight3D" parent="Lights" unique_id=1259494077]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.673, 9.8, -16.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 14.3
+omni_attenuation = 0.8
+
+[node name="L007" type="OmniLight3D" parent="Lights" unique_id=595493723]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.673, 9.8, -8.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 14.3
+omni_attenuation = 0.8
+
+[node name="L008" type="OmniLight3D" parent="Lights" unique_id=1269676642]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.673, 9.8, -0.26599884)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 14.3
+omni_attenuation = 0.8
+
+[node name="L009" type="OmniLight3D" parent="Lights" unique_id=1373089387]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.673, 9.8, 7.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 14.3
+omni_attenuation = 0.8
+
+[node name="L010" type="OmniLight3D" parent="Lights" unique_id=229989588]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.673, 9.8, 15.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 14.3
+omni_attenuation = 0.8
+
+[node name="L011" type="OmniLight3D" parent="Lights" unique_id=1289018450]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.673, 3, -40.266)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L012" type="OmniLight3D" parent="Lights" unique_id=1951885245]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.673, 3, -32.266)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L013" type="OmniLight3D" parent="Lights" unique_id=1766359225]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.673, 9.8, -16.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 14.3
+omni_attenuation = 0.8
+
+[node name="L014" type="OmniLight3D" parent="Lights" unique_id=1120187147]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.673, 9.8, -8.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 14.3
+omni_attenuation = 0.8
+
+[node name="L015" type="OmniLight3D" parent="Lights" unique_id=65799385]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.673, 9.8, -0.26599884)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 14.3
+omni_attenuation = 0.8
+
+[node name="L016" type="OmniLight3D" parent="Lights" unique_id=1680839268]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.673, 9.8, 7.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 14.3
+omni_attenuation = 0.8
+
+[node name="L017" type="OmniLight3D" parent="Lights" unique_id=1246647149]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.673, 9.8, 15.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 14.3
+omni_attenuation = 0.8
+
+[node name="L018" type="OmniLight3D" parent="Lights" unique_id=1205372021]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.673, 3, -24.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L019" type="OmniLight3D" parent="Lights" unique_id=1038568155]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.673, 9.8, -16.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 14.3
+omni_attenuation = 0.8
+
+[node name="L020" type="OmniLight3D" parent="Lights" unique_id=118678635]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.673, 9.8, -8.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 14.3
+omni_attenuation = 0.8
+
+[node name="L021" type="OmniLight3D" parent="Lights" unique_id=851538318]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.673, 9.8, -0.26599884)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 14.3
+omni_attenuation = 0.8
+
+[node name="L022" type="OmniLight3D" parent="Lights" unique_id=819421488]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.673, 9.8, 7.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 14.3
+omni_attenuation = 0.8
+
+[node name="L023" type="OmniLight3D" parent="Lights" unique_id=1457655645]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.673, 9.8, 15.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 14.3
+omni_attenuation = 0.8
+
+[node name="L024" type="OmniLight3D" parent="Lights" unique_id=2068404132]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6730003, 3, -24.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L025" type="OmniLight3D" parent="Lights" unique_id=594569908]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6730003, 9.8, -16.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 14.3
+omni_attenuation = 0.8
+
+[node name="L026" type="OmniLight3D" parent="Lights" unique_id=2832900]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6730003, 9.8, -8.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 14.3
+omni_attenuation = 0.8
+
+[node name="L027" type="OmniLight3D" parent="Lights" unique_id=1692184460]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6730003, 9.8, -0.26599884)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 14.3
+omni_attenuation = 0.8
+
+[node name="L028" type="OmniLight3D" parent="Lights" unique_id=1288503071]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6730003, 9.8, 7.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 14.3
+omni_attenuation = 0.8
+
+[node name="L029" type="OmniLight3D" parent="Lights" unique_id=2131572536]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6730003, 9.8, 15.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 14.3
+omni_attenuation = 0.8
+
+[node name="L030" type="OmniLight3D" parent="Lights" unique_id=860980699]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6730003, 3, 55.734)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L031" type="OmniLight3D" parent="Lights" unique_id=1261895805]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3269997, 3, -24.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L032" type="OmniLight3D" parent="Lights" unique_id=117626785]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3269997, 3, -0.26599884)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L033" type="OmniLight3D" parent="Lights" unique_id=873883371]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3269997, 3, 7.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L034" type="OmniLight3D" parent="Lights" unique_id=426446586]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3269997, 3, 31.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L035" type="OmniLight3D" parent="Lights" unique_id=2133317291]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3269997, 3, 63.734)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L036" type="OmniLight3D" parent="Lights" unique_id=838387143]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.327, 3, -56.266)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L037" type="OmniLight3D" parent="Lights" unique_id=636786982]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.327, 3, -48.266)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L038" type="OmniLight3D" parent="Lights" unique_id=486826245]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.327, 3, -40.266)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L039" type="OmniLight3D" parent="Lights" unique_id=1701562287]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.327, 3, -32.266)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L040" type="OmniLight3D" parent="Lights" unique_id=1047815309]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.327, 3, -24.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L041" type="OmniLight3D" parent="Lights" unique_id=647232204]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.327, 3, -16.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L042" type="OmniLight3D" parent="Lights" unique_id=1034838839]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.327, 3, -8.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L043" type="OmniLight3D" parent="Lights" unique_id=1483114983]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.327, 3, -0.26599884)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L044" type="OmniLight3D" parent="Lights" unique_id=730169507]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.327, 3, 7.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L045" type="OmniLight3D" parent="Lights" unique_id=1981351181]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.327, 3, 15.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L046" type="OmniLight3D" parent="Lights" unique_id=119455006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.327, 3, 23.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L047" type="OmniLight3D" parent="Lights" unique_id=150859250]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.327, 3, 31.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L048" type="OmniLight3D" parent="Lights" unique_id=1235254770]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.327, 3, 39.734)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L049" type="OmniLight3D" parent="Lights" unique_id=950977297]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.327, 3, 47.734)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L050" type="OmniLight3D" parent="Lights" unique_id=1415587384]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.327, 3, 55.734)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L051" type="OmniLight3D" parent="Lights" unique_id=1829809298]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.327, 3, 63.734)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L052" type="OmniLight3D" parent="Lights" unique_id=1124933480]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.327, 3, -40.266)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L053" type="OmniLight3D" parent="Lights" unique_id=1777484048]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.327, 3, -32.266)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L054" type="OmniLight3D" parent="Lights" unique_id=752452676]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.327, 3, -24.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L055" type="OmniLight3D" parent="Lights" unique_id=1357180792]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.327, 3.375, -16.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L056" type="OmniLight3D" parent="Lights" unique_id=1971499059]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.327, 6.8, -8.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L057" type="OmniLight3D" parent="Lights" unique_id=880203464]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.327, 6.8, -0.26599884)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L058" type="OmniLight3D" parent="Lights" unique_id=1352687281]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.327, 6.8, 7.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L059" type="OmniLight3D" parent="Lights" unique_id=535673725]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.327, 6.8, 15.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L060" type="OmniLight3D" parent="Lights" unique_id=948136956]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.327, 3, 23.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L061" type="OmniLight3D" parent="Lights" unique_id=66059996]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.327, 3, 55.734)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L062" type="OmniLight3D" parent="Lights" unique_id=1620674471]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.327, 3, -40.266)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L063" type="OmniLight3D" parent="Lights" unique_id=1478089181]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.327, 3, -32.266)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L064" type="OmniLight3D" parent="Lights" unique_id=1809601673]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.327, 3, -24.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L065" type="OmniLight3D" parent="Lights" unique_id=1257206245]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.327, 3.375, -16.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L066" type="OmniLight3D" parent="Lights" unique_id=925939475]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.327, 6.8, -8.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L067" type="OmniLight3D" parent="Lights" unique_id=1765442114]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.327, 6.8, -0.26599884)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L068" type="OmniLight3D" parent="Lights" unique_id=850976938]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.327, 6.8, 7.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L069" type="OmniLight3D" parent="Lights" unique_id=1714071537]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.327, 6.8, 15.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L070" type="OmniLight3D" parent="Lights" unique_id=2025243377]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.327, 3, 23.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L071" type="OmniLight3D" parent="Lights" unique_id=987835079]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.327, 3, 55.734)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L072" type="OmniLight3D" parent="Lights" unique_id=242761260]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.327, 3, -48.266)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L073" type="OmniLight3D" parent="Lights" unique_id=1965181604]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.327, 3, -40.266)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L074" type="OmniLight3D" parent="Lights" unique_id=959447379]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.327, 3, -32.266)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L075" type="OmniLight3D" parent="Lights" unique_id=2104304526]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.327, 3, -24.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L076" type="OmniLight3D" parent="Lights" unique_id=1608314193]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.327, 3, -16.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L077" type="OmniLight3D" parent="Lights" unique_id=674915745]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.327, 3, -8.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L078" type="OmniLight3D" parent="Lights" unique_id=272060774]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.327, 3, -0.26599884)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L079" type="OmniLight3D" parent="Lights" unique_id=1175212991]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.327, 3, 7.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L080" type="OmniLight3D" parent="Lights" unique_id=1001429698]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.327, 3, 15.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L081" type="OmniLight3D" parent="Lights" unique_id=769254942]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.327, 3, 23.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L082" type="OmniLight3D" parent="Lights" unique_id=364207582]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.327, 3, 31.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L083" type="OmniLight3D" parent="Lights" unique_id=1787612927]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.327, 3, 39.734)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L084" type="OmniLight3D" parent="Lights" unique_id=703852005]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.327, 3, 47.734)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L085" type="OmniLight3D" parent="Lights" unique_id=271268616]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.327, 3, 55.734)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L086" type="OmniLight3D" parent="Lights" unique_id=1561674464]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.327, 3, 63.734)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L087" type="OmniLight3D" parent="Lights" unique_id=1567068903]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.327, 3, -32.266)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L088" type="OmniLight3D" parent="Lights" unique_id=1712125741]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.327, 3, -24.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L089" type="OmniLight3D" parent="Lights" unique_id=921346770]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.327, 3, -8.265999)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L090" type="OmniLight3D" parent="Lights" unique_id=747219893]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.327, 3, 15.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L091" type="OmniLight3D" parent="Lights" unique_id=1926782339]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.327, 3, 23.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L092" type="OmniLight3D" parent="Lights" unique_id=2060650826]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.327, 3, 31.734001)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L093" type="OmniLight3D" parent="Lights" unique_id=1444727970]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.327, 3, 39.734)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="L094" type="OmniLight3D" parent="Lights" unique_id=1980206257]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.327, 3, 47.734)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 0.7
+omni_range = 11.2
+omni_attenuation = 0.8
+
+[node name="Spawns" type="Node3D" parent="." unique_id=164389772]
+
+[node name="Attack" type="Node3D" parent="Spawns" unique_id=189837538]
+
+[node name="A1" type="Marker3D" parent="Spawns/Attack" unique_id=820403596]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.728, 0, 58.905)
+
+[node name="A2" type="Marker3D" parent="Spawns/Attack" unique_id=808579463]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.728, 0, 58.905)
+
+[node name="A3" type="Marker3D" parent="Spawns/Attack" unique_id=217032892]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.728, 0, 58.905)
+
+[node name="A4" type="Marker3D" parent="Spawns/Attack" unique_id=146934737]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.728, 0, 58.905)
+
+[node name="A5" type="Marker3D" parent="Spawns/Attack" unique_id=791033614]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.728, 0, 58.905)
+
+[node name="Defense" type="Node3D" parent="Spawns" unique_id=1750943577]
+
+[node name="D1" type="Marker3D" parent="Spawns/Defense" unique_id=999020488]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 18.635498, 0, -44.5515)
+
+[node name="D2" type="Marker3D" parent="Spawns/Defense" unique_id=1799122758]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 20.635498, 0, -44.5515)
+
+[node name="D3" type="Marker3D" parent="Spawns/Defense" unique_id=103436475]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 22.635498, 0, -44.5515)
+
+[node name="D4" type="Marker3D" parent="Spawns/Defense" unique_id=1285136482]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 24.635498, 0, -44.5515)
+
+[node name="D5" type="Marker3D" parent="Spawns/Defense" unique_id=570005347]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 26.635498, 0, -44.5515)
+
+[node name="Relays" type="Node3D" parent="." unique_id=1794645234]
+
+[node name="A" type="Marker3D" parent="Relays" unique_id=1124085861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.712502, 0, -7.455)
+
+[node name="B" type="Marker3D" parent="Relays" unique_id=219309006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.026, 0, 2.677)
+
+[node name="Landmarks" type="Node3D" parent="." unique_id=1490896616]
