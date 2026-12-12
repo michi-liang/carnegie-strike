@@ -9,7 +9,8 @@ powershell -ExecutionPolicy Bypass -File scripts\fetch_references.ps1   # Window
 ```
 
 The scripts shallow-clone each repo (`--depth 1`) and skip Git LFS binaries, so
-some image and model files are small placeholder files. Nothing is built or installed.
+some image and model files are small placeholder files. Nothing is built or installed. They also add `references/.gdignore`, so Godot doesn't treat the
+repos as part of the game. Without it, Godot tries to load Effekseer's addon from `references/`.
 
 **Rules**
 - Read them to learn patterns and APIs. Don't edit them, build them, or add them as dependencies.

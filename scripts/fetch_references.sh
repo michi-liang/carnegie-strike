@@ -15,6 +15,8 @@ if ! grep -qxF 'references/' "$ROOT/.gitignore"; then
   echo "Added references/ to .gitignore"
 fi
 mkdir -p "$REF_DIR"
+# Keep Godot from importing these repos as part of the game (it would try to load their addons).
+touch "$REF_DIR/.gdignore"
 
 # name|url|extra clone flags
 REPOS=(

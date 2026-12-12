@@ -14,6 +14,8 @@ if (-not (Select-String -Path $GitIgnore -Pattern '^references/$' -Quiet)) {
     Write-Host 'Added references/ to .gitignore'
 }
 New-Item -ItemType Directory -Force -Path $RefDir | Out-Null
+# Keep Godot from importing these repos as part of the game (it would try to load their addons).
+New-Item -ItemType File -Force -Path (Join-Path $RefDir '.gdignore') | Out-Null
 
 $Repos = @(
     @{ Name = 'JoltPhysics';        Url = 'https://github.com/jrouwe/JoltPhysics.git';                 Flags = @() },
